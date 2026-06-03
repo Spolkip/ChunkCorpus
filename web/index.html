@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ChunkCorpus Tagger (Advanced)</title>
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>ChunkCorpus Tagger</h1>
+            <div class="header-actions">
+                <select id="user-select" class="btn secondary"></select>
+                <button id="theme-btn" class="btn secondary" title="Toggle Theme">🌓</button>
+                <button id="settings-btn" class="btn secondary" title="Settings">⚙️ Schema</button>
+                <button id="linter-btn" class="btn secondary" title="Linter">🧹 Linter</button>
+                <button id="iaa-btn" class="btn secondary" title="Agreement">🤝 IAA</button>
+                <button id="export-conll-btn" class="btn secondary">Export CoNLL</button>
+            </div>
+        </header>
+
+        <main id="main-content" class="main-layout">
+            <!-- Left Panel: Workspace Explorer -->
+            <div class="workspace-sidebar">
+                <div class="sidebar-header">
+                    <h2>Workspace</h2>
+                    <button id="upload-doc-btn" class="btn primary small">+ Import File</button>
+                </div>
+                <div id="document-list" class="document-list">
+                    <!-- Documents injected here -->
+                </div>
+            </div>
+
+            <!-- Middle Panel: Tagger & Review -->
+            <div class="left-panel">
+                <div class="progress-bar-container">
+                    <div class="progress-info">
+                        <span id="progress-text">0 / 0 words tagged</span>
+                        <div class="jump-control">
+                            <label>Jump to Word:</label>
+                            <input type="number" id="jump-input" min="0" value="0">
+                            <button id="jump-btn" class="btn secondary">Go</button>
+                            <label class="speed-mode-toggle">
+                                <input type="checkbox" id="speed-mode-checkbox">
+                                <span>⚡ Speed Mode</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="progress-track">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                </div>
+
+                <div class="sentence-box">
+                    <div id="prev-sentence" class="context-sentence hidden"></div>
+                    <h2>Current Sentence</h2>
+                    <div id="sentence-display" class="sentence-text"></div>
+                    <div id="next-sentence" class="context-sentence hidden"></div>
+                    
+                    <div class="relations-section">
+                        <div class="relations-header">
+                            <h3>🔗 Sentence Relations</h3>
+                            <div class="relations-controls">
+                                <input type="text" id="relation-type-input" placeholder="Type (e.g. Works_For)">
+                                <button id="link-mode-btn" class="btn secondary">Link Mode: OFF</button>
+                            </div>
+                        </div>
+                        <div id="relations-list" class="relations-list"></div>
+                    </div>
+                </div>
+
+                <div class="tagging-section">
+                    <h3>Tag Current Word: <span id="current-word-display" class="highlight-word-title"></span></h3>
+                    <div class="button-grid" id="dynamic-tag-buttons"></div>
+                    <div class="bottom-actions">
+                        <button id="undo-btn" class="btn secondary">Undo (C)</button>
+                    </div>
+                </div>
+
+                <div class="review-panel hidden" id="review-panel">
+                    <h3>Review Past Sentences</h3>
+                    <div class="search-options" style="margin-bottom: 0.5rem; display: flex; gap: 1rem; align-items: center;">
+                        <label class="speed-mode-toggle" style="background: none; padding: 0;">
+                            <input type="checkbox" id="semantic-search-toggle">
+                            <span>🧠 Semantic Search</span>
+                        </label>
+                        <button id="build-semantic-btn" class="btn secondary hidden" style="font-size: 0.8rem; padding: 0.2rem 0.5rem;">Build AI Index</button>
+                    </div>
+                    <div class="search-bar">
+                        <input type="text" id="search-input" placeholder="Search keyword or meaning...">
+                        <select id="search-tag-select"><option value="">Any Tag</option></select>
+                        <button id="search-btn" class="btn primary">Search</button>
+                        <button id="search-clear-btn" class="btn secondary">Clear</button>
+                    </div>
+                    <div id="review-content"></div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Analytics -->
+            <div class="right-panel">
+                <div class="sidebar-stats">
+                    <h2>Visual Analytics</h2>
+                    <div class="chart-container">
+                        <canvas id="tagChart"></canvas>
+                    </div>
+                    <div id="top-entities-list" class="top-entities"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="schema-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Custom Tag Schema</h2>
+            <div id="schema-list" class="modal-list"></div>
+            <div class="modal-actions">
+                <button id="add-tag-btn" class="btn secondary">+ Add Tag</button>
+                <div class="spacer"></div>
+                <button class="close-modal btn secondary">Cancel</button>
+                <button id="save-schema-btn" class="btn primary">Save Schema</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="linter-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Data Quality Linter</h2>
+            <div id="linter-list" class="modal-list"></div>
+            <div class="modal-actions">
+                <div class="spacer"></div>
+                <button class="close-modal btn secondary">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="iaa-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Inter-Annotator Agreement (IAA)</h2>
+            <p>Calculates agreement between the first two annotators in the database based on overlapping tagged words.</p>
+            <div id="iaa-result" class="iaa-box">Loading...</div>
+            <div class="modal-actions">
+                <div class="spacer"></div>
+                <button class="close-modal btn secondary">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+</body>
+</html>
