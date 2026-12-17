@@ -1,5 +1,4 @@
-Flask
-pywebview
-nltk==3.8.1
-torch
-sentence-transformers
+# Core desktop annotation workflow
+Flask==3.1.3
+pywebview==6.2.1
+nltk==3.9.4
