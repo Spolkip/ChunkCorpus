@@ -1,6 +1,7 @@
-import webview
 import threading
 import time
+
+import webview
 
 def background_task():
     time.sleep(2)
@@ -24,8 +25,7 @@ def background_task():
     time.sleep(1)
     window.destroy()
 
-t = threading.Thread(target=background_task)
-t.start()
-
-window = webview.create_window("Test", html="<h1>Test</h1>")
-webview.start()
+if __name__ == "__main__":
+    webview.create_window("Test", html="<h1>Test</h1>")
+    threading.Thread(target=background_task, daemon=True).start()
+    webview.start()
