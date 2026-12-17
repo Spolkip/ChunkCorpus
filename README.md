@@ -2,6 +2,8 @@
 
 ChunkCorpus is a local desktop tool for annotating Greek text. Import a document, mark the beginning and continuation of noun groups, review the labels for consistency, and export token tags for linguistic analysis or a sequence-labeling experiment.
 
+![ChunkCorpus Tagger with the original Greek sample open, a word selected for tagging, and the label distribution chart](docs/chunkcorpus.jpg)
+
 ## Getting started
 
 Use Python 3.10 or later and Git. The core workflow was checked on Windows with Python 3.13. The desktop window also needs a working pywebview renderer on your platform.
@@ -25,11 +27,17 @@ Semantic search is optional. Install `requirements-semantic.txt` in the same env
 
 ## Tag a document
 
-1. Save your own Greek text as a UTF-8 `.txt` file. For a small practice input, use the example sentence `Η μικρή γάτα κοιμάται.`
+1. Use the included [Greek practice text](examples/greek-noun-groups.txt) or save your own Greek text as UTF-8.
 2. Choose **Workspace → Import File**. ChunkCorpus stores a local copy of the imported text and uses NLTK to split it into Greek sentences and tokens.
 3. Choose an annotator. The default shortcuts are **1** for `O` (outside a noun group), **2** for `B-NG` (beginning of a noun group), and **3** for `I-NG` (continuation of a noun group). In the example, tag `Η` as `B-NG`, `μικρή` and `γάτα` as `I-NG`, and the verb and punctuation as `O`. Use **Schema** to edit the labels and shortcuts.
 4. Use **Undo** or **Jump to Word** to revisit a token. Forward jumps add `O` to skipped words that have no label and preserve labels already saved. **Review Past Sentences** supports keyword and tag filters. **Link Mode** lets you add a typed relation between two tokens in the current sentence.
 5. Run **Linter** to check tag sequences and **IAA** to compare annotations from the two default annotator profiles. Choose **Export CoNLL** to save the selected document and annotator’s token tags through the current position. The UTF-8 export has a token and a tag separated by a tab, with blank lines between sentences.
+
+## Original Greek sample
+
+The example has three original Greek sentences and 18 tokens. Import the [UTF-8 text file](examples/greek-noun-groups.txt) and compare your labels with the [reference annotations](examples/greek-noun-groups.tsv). The reference uses the same two-column layout as a CoNLL export, with a token and a BIO label separated by a tab and blank lines between sentences.
+
+The sample sentences and labels were written for this repository and are provided for use and redistribution with the project. They contain no real names, contact details, account data, or extracts from existing corpora.
 
 ## How it works
 
@@ -46,15 +54,20 @@ Semantic search is optional. Install `requirements-semantic.txt` in the same env
 
 ## Development tests
 
+The test suite includes an integration check that tokenizes the sample with Greek Punkt and validates the reference labels. Install the core dependencies first, then run the following commands.
+
 ```bash
+python -m nltk.downloader punkt_tab
 python -m unittest discover -s tests -v
 ```
 
-The tests use temporary databases, a small in-memory document, and a fake semantic model. The suite can run without opening a desktop window or downloading a model. Run `python examples/file_dialog.py` to manually check native open and save dialogs.
+The tests use temporary databases and a fake semantic model. GitHub Actions runs them on Windows and Linux. The suite can run without opening a desktop window or downloading a model. Run `python examples/file_dialog.py` to manually check native open and save dialogs.
 
 ## Dataset provenance and privacy
 
-The current repository tree has no bundled corpus, annotated dataset, or SQLite database. Earlier revisions included Greek source text, a tab-delimited annotation export named `tagged_corpus.csv`, and a workspace database containing imported documents. Those files were removed from the current tree because their source and redistribution permission could not be verified. Earlier commits may still contain them.
+The original practice sample above is the only dataset in the current repository tree. Earlier Git history contains a Greek product-review text, a 239-row tab-delimited annotation export named `tagged_corpus.csv`, and a workspace database with the review and a short test document. A review of these files found no direct contact details such as email addresses or phone numbers. This review does not establish that the text is free of all personal information.
+
+The legacy text has no documented source or redistribution permission, and a source search did not confirm either. The legacy files remain excluded from the current tree and are still retrievable from older commits.
 
 Before publishing a dataset, document the source and redistribution permission for each input, and review both the original text and the annotation export for personal or confidential information. Token-level exports can reproduce the source text. Keep working corpora, exports, and database files local. Store new input files in the ignored `data/` directory and exports in the ignored `exports/` directory if you keep them inside the checkout.
 
